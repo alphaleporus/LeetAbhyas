@@ -1,104 +1,54 @@
-<div align="center">
+# LeetAbhyas
 
-  <h1 style="font-size: 3em; color: #4CAF50; margin-bottom: 0.2em;">LeetAbhyas 🧠</h1>
-  <img src="https://raw.githubusercontent.com/gaurav15042004/LeetAbhyas/output/badge.svg" alt="Submissions Badge" style="margin: 10px 0 20px;">
+I kept solving LeetCode problems and forgetting them a month later. LeetAbhyas fixes that with three GitHub Actions jobs. They pull my accepted submissions every morning, save the code and problem statement in this repo, and email me the problems that are due for revision.
 
-  <p style="font-size: 1.1em; max-width: 600px;">
-    <strong>LeetAbhyas</strong> is a fully automated, elegant, and structured LeetCode submission tracker that integrates spaced repetition, delivering timely revision reminders via email.
-  </p>
+*Abhyas* means practice in Hindi.
 
-  <blockquote><strong>🎯 Stay consistent, master DSA, and retain better — automatically.</strong></blockquote>
+![How the jobs fit together](assets/automation-flow.svg)
 
-</div>
+## What runs, and when
 
----
+| Workflow | Time (IST) | What it does |
+| --- | --- | --- |
+| `sync.yml` | 5:30 AM | Exports accepted solutions with [leetcode-export](https://github.com/NeverMendel/leetcode-export) into `auto_sync_bot/submissions/`, one folder per problem with the code and the problem statement, then updates `submissions_log.json` |
+| `update_badge.yml` | 6:30 AM | Refreshes the log and renders a solved-count badge to the `output` branch |
+| `spaced_repetition.yml` | 8:30 AM | Emails me every problem that is due for review today |
 
-## ⚙️ Tech Stack
+`track_submissions.py` asks LeetCode's GraphQL API for recent accepted submissions and merges them into `submissions_log.json` by submission id, so nothing already logged is lost. `spaced_reminder.py` reads that log and sends one HTML email through Gmail SMTP if anything is due.
 
-<div align="center">
+## Review schedule
 
-| 🧩 Tool              | 🔍 Role                                     |
-|----------------------|----------------------------------------------|
-| 🐍 Python            |Scripts for syncing & spaced reminders       |
-| 🔁 GitHub Actions    | Automates everything daily                   |
-| ⚙️ leetcode-export   | Fetches accepted submissions                 |
-| ✉️ Gmail SMTP        | Sends HTML-rich spaced reminder emails       |
-| 📚 Java              | Main language used for solving problems      |
-| ☁️ Git + GitHub      | Organizes & hosts your practice efforts      |
+A problem comes back 7, 15, 30, 60 and 90 days after I solved it. On days with nothing due, no email goes out.
 
-</div>
+![A reminder email](assets/snapshot.png)
 
----
+## Run it yourself
 
-## 🔁 Automation Workflow
+1. Fork the repo.
+2. Under **Settings → Secrets and variables → Actions**, add:
 
-![Automation Flow](assets/automation-flow.svg)
+   | Secret | Value |
+   | --- | --- |
+   | `LEETCODE_COOKIES` | Your full LeetCode cookie string (it must include `LEETCODE_SESSION` and `csrftoken`) |
+   | `LEETCODE_USERNAME` | Your LeetCode username |
+   | `EMAIL_USER` | The Gmail address that sends the reminders |
+   | `EMAIL_APP_PASS` | A Gmail [app password](https://support.google.com/accounts/answer/185833), not your real password |
+   | `TO_EMAIL` | Where the reminders go |
 
----
+3. Enable Actions on the fork. Each workflow can also be started by hand from the Actions tab.
 
-## 📛 Submission Tracker Badge
+To run locally, put the same values in a `.env` file. It is gitignored, so it stays on your machine.
 
-The live badge above reflects the **current number of accepted problems**, automatically updated via a GitHub Actions badge renderer.
+## Limits
 
----
+- **The LeetCode cookie expires.** When it does, the sync stops quietly. That is why the log here ends in July 2026. Paste a fresh cookie into the secret and it picks up again.
+- **The GraphQL query only returns recent submissions.** The daily run is what builds up the history. If the jobs stop for a while, older solves in that gap are not logged.
+- **Reminders are per submission, not per problem.** If you solve a problem twice, it comes back twice. The log has 62 submissions across 46 problems.
+- **Exported code files are named `{slug}.{ext}` literally.** The filename template in `sync.yml` is not being filled in. The code inside is correct.
+- **The badge counts the wrong thing.** `update_readme_badge.py` counts files at the top of `submissions/`, not the problem folders, so it undercounts. It is left out of this README until that is fixed.
 
-## 🧠 Spaced Repetition System
+## Built with
 
-Enhance memory retention using science-backed review intervals:
+Python, GitHub Actions, leetcode-export and Gmail SMTP. I solve in Java.
 
-<div align="center">
-
-| ⏰ Day | 💡 Stage               |
-|--------|------------------------|
-| 7      | Initial recall         |
-| 15     | First reinforcement    |
-| 30     | Medium-term retention  |
-| 60     | Long-term recall       |
-| 90     | Final reinforcement    |
-
-</div>
-
-> 📬 Daily emails are generated automatically if any problems are due for review.
-
----
-
-## ✨ Showcase Snapshot
-
-![Snapshot](assets/snapshot.png)
-
-> A sample of the beautifully formatted reminder email you’ll receive — rich HTML, clickable titles, solved dates, and intuitive layout.
-
----
-
-## 🚀 Getting Started (Clone & Run)
-
-> Build your revision system in 5 minutes:
-
-1. **Fork this repo**
-2. Go to: `Settings → Secrets → Actions` and add:
-   - `LEETCODE_COOKIES`: Full LeetCode cookie string
-   - `LEETCODE_USERNAME`: Your LeetCode handle
-   - `EMAIL_USER`: Sender Gmail address
-   - `EMAIL_APP_PASS`: App password for the Gmail
-   - `TO_EMAIL`: Destination email address
-3. Enable GitHub Actions
-4. Done! 🎉 Your automated system is ready
-
----
-
-## 👨‍💻 About Me
-
-<div align="center">
-
-**Crafted with ❤️ by Gaurav Sharma**  
-📧 gaurav15042004@gmail.com  
-🎓 B.Tech Computer Engineering @ BVCOE Pune  
-🔗 [@gaurav15042004 on GitHub](https://github.com/gaurav15042004)
-
-</div>
-
----
-
-<div align="center">
-  <em>“Consistency compounds.” – Naval Ravikant</em>
-</div>
+By [Gaurav Sharma](https://github.com/alphaleporus), B.Tech Computer Engineering, BVCOE Pune.
