@@ -1,7 +1,10 @@
 # spaced_reminder.py (fixed 'title' KeyError and improved formatting)
+import argparse
 import os, json, smtplib
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
+from html import escape
+from urllib.parse import quote
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -42,6 +45,9 @@ def send_email(subject, html_body):
         smtp.send_message(msg)
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true", help="List due reviews without connecting to Gmail")
+    args = parser.parse_args()
     submissions = load_submissions()
     due = due_reviews(submissions)
 
@@ -49,9 +55,14 @@ if __name__ == "__main__":
         print("✅ No reviews due today.")
         exit(0)
 
+    if args.dry_run:
+        for sub in due:
+            print(sub["slug"])
+        exit(0)
+
     problem_lines = "\n".join(
         f'<div class="problem">{i+1}. '
-        f'<a href="https://leetcode.com/problems/{p["slug"]}/">{p.get("title", p["slug"])}</a> '
+        f'<a href="https://leetcode.com/problems/{quote(p["slug"], safe="")}/">{escape(p.get("title", p["slug"]))}</a> '
         f'— solved on {datetime.fromtimestamp(p["ts"], tz=timezone.utc).strftime("%B %d, %Y")}</div>'
         for i, p in enumerate(due)
     )
