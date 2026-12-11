@@ -22,12 +22,19 @@ jobs:
           pip install leetcode-export python-dotenv requests
 
       - name: Export LeetCode submissions
+        env:
+          LEETCODE_COOKIES: ${{ secrets.LEETCODE_COOKIES }}
         run: |
+          if [ -z "$LEETCODE_COOKIES" ]; then
+            echo "::error::LEETCODE_COOKIES secret is empty. Add fresh csrftoken and LEETCODE_SESSION cookies in repo Settings > Secrets and variables > Actions."
+            exit 1
+          fi
           leetcode-export \
-            --cookies "${{ secrets.LEETCODE_COOKIES }}" \
+            --cookies "$LEETCODE_COOKIES" \
             --folder auto_sync_bot/submissions \
-            --submission-filename "{slug}.{ext}" \
-            --only-accepted
+            --submission-filename '${title_slug}.${extension}' \
+            --only-accepted \
+            || { echo "::error::leetcode-export failed. If the log says the user is not logged in, the LEETCODE_COOKIES secret has expired; replace it with fresh cookies."; exit 1; }
 
       - name: Commit and push submissions
         run: |
