@@ -5,6 +5,9 @@ on:
     - cron: '0 3 * * *'  # Runs every day at 3:00 AM UTC (8:30 AM IST)
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   remind:
     runs-on: ubuntu-latest
@@ -18,25 +21,10 @@ jobs:
           python-version: '3.x'
 
       - name: Install dependencies
-        run: pip install python-dotenv requests
-
-      - name: Build submissions log
-        env:
-          LEETCODE_COOKIES:   ${{ secrets.LEETCODE_COOKIES }}
-          LEETCODE_USERNAME:  ${{ secrets.LEETCODE_USERNAME }}
-        run: |
-          python track_submissions.py
-
-      - name:  Debug Show last 5 fetched submissions
-        run: |
-          echo "Last 5 submissions:"
-          tail -n 20 submissions_log.json | head -n 20
-
+        run: pip install python-dotenv
 
       - name: Send spaced repetition reminders
         env:
-          LEETCODE_COOKIES:   ${{ secrets.LEETCODE_COOKIES }}
-          LEETCODE_USERNAME:  ${{ secrets.LEETCODE_USERNAME }}
           EMAIL_USER:         ${{ secrets.EMAIL_USER }}
           EMAIL_APP_PASS:     ${{ secrets.EMAIL_APP_PASS }}
           TO_EMAIL:           ${{ secrets.TO_EMAIL }}

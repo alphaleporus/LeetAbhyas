@@ -1,22 +1,16 @@
-import os
+import json
 from pathlib import Path
+
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
-def count_solved_problems(folder_path):
-    p = Path(folder_path)
-    if not p.exists():
-        print(f"⚠️ Folder not found: {folder_path}")
-        return 0
+LOG_PATH = Path(__file__).resolve().parents[2] / "submissions_log.json"
 
-    solved_slugs = set()
-    for f in p.iterdir():
-        if f.name.startswith(".") or not f.is_file():
-            continue
-        # "two-sum.py" -> "two-sum"
-        solved_slugs.add(f.stem)
 
-    return len(solved_slugs)
+def count_solved_problems(log_path):
+    entries = json.loads(Path(log_path).read_text(encoding="utf-8"))
+    return len({entry["slug"] for entry in entries})
+
 
 def create_badge(count):
     text = f"{count} LeetCode Problems Solved"
@@ -27,11 +21,11 @@ def create_badge(count):
     ax.add_patch(rect)
     ax.text(3, 0.75, text, fontsize=18, ha="center", va="center",
             color="#6c4675", weight="bold")
-    plt.savefig("badge.svg", format="svg", bbox_inches="tight")
+    with plt.rc_context({"svg.hashsalt": "leetabhyas", "svg.fonttype": "none"}):
+        fig.savefig("badge.svg", format="svg", bbox_inches="tight", metadata={"Date": None})
+    plt.close(fig)
 
 if __name__ == "__main__":
-    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-    submissions_path = os.path.join(base_dir, "submissions")
-    count = count_solved_problems(submissions_path)
-    print(f"✅ Counted {count} solved problems from {submissions_path}")
+    count = count_solved_problems(LOG_PATH)
+    print(f"Counted {count} unique solved problems from the review log")
     create_badge(count)

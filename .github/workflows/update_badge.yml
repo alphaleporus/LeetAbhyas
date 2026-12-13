@@ -3,7 +3,16 @@ name: 🛠 Update Solved Count Badge
 on:
   schedule:
     - cron: "0 1 * * *" # every day at 6:30 AM IST
+  push:
+    branches: [main]
+    paths:
+      - submissions_log.json
+      - auto_sync_bot/submissions/update_readme_badge.py
+      - .github/workflows/update_badge.yml
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   update-badge:
@@ -19,14 +28,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install matplotlib python-dotenv requests
-
-      - name: Refresh submissions log
-        env:
-          LEETCODE_COOKIES:  ${{ secrets.LEETCODE_COOKIES }}
-          LEETCODE_USERNAME: ${{ secrets.LEETCODE_USERNAME }}
-        run: |
-          python track_submissions.py
+          pip install matplotlib
 
       - name: Generate badge
         run: |
